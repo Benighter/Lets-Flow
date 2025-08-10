@@ -12,32 +12,62 @@ const path = require("path")
 var xss = require("xss")
 
 var server = http.createServer(app)
+// Define allowed origins
+const allowedOrigins = [
+	"http://localhost:3000",
+	"http://localhost:8000",
+	"https://lets-flow-connect.vercel.app",
+	/^https:\/\/lets-flow-connect-.*-benighters-projects\.vercel\.app$/
+];
+
 var io = require('socket.io')(server, {
 	cors: {
-		origin: [
-			"http://localhost:3000",
-			"http://localhost:8000",
-			"https://lets-flow-connect-4lnvp13ps-benighters-projects.vercel.app",
-			"https://lets-flow-connect-5szqlbprt-benighters-projects.vercel.app",
-			"https://lets-flow-connect-od5wcu2dj-benighters-projects.vercel.app",
-			"https://lets-flow-connect-2ym1necx3-benighters-projects.vercel.app",
-			"https://lets-flow-connect.vercel.app"
-		],
+		origin: (origin, callback) => {
+			// Allow requests with no origin (like mobile apps or curl requests)
+			if (!origin) return callback(null, true);
+
+			const isAllowed = allowedOrigins.some(allowedOrigin => {
+				if (typeof allowedOrigin === 'string') {
+					return origin === allowedOrigin;
+				}
+				if (allowedOrigin instanceof RegExp) {
+					return allowedOrigin.test(origin);
+				}
+				return false;
+			});
+
+			if (isAllowed) {
+				callback(null, true);
+			} else {
+				callback(new Error('Not allowed by CORS'));
+			}
+		},
 		credentials: true
 	}
 })
 
 // Configure CORS for production
 const corsOptions = {
-	origin: [
-		"http://localhost:3000",
-		"http://localhost:8000",
-		"https://lets-flow-connect-4lnvp13ps-benighters-projects.vercel.app",
-		"https://lets-flow-connect-5szqlbprt-benighters-projects.vercel.app",
-		"https://lets-flow-connect-od5wcu2dj-benighters-projects.vercel.app",
-		"https://lets-flow-connect-2ym1necx3-benighters-projects.vercel.app",
-		"https://lets-flow-connect.vercel.app"
-	],
+	origin: (origin, callback) => {
+		// Allow requests with no origin (like mobile apps or curl requests)
+		if (!origin) return callback(null, true);
+
+		const isAllowed = allowedOrigins.some(allowedOrigin => {
+			if (typeof allowedOrigin === 'string') {
+				return origin === allowedOrigin;
+			}
+			if (allowedOrigin instanceof RegExp) {
+				return allowedOrigin.test(origin);
+			}
+			return false;
+		});
+
+		if (isAllowed) {
+			callback(null, true);
+		} else {
+			callback(new Error('Not allowed by CORS'));
+		}
+	},
 	credentials: true
 }
 app.use(cors(corsOptions))

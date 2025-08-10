@@ -45,12 +45,14 @@ const server_url = process.env.NODE_ENV === 'production' ? 'https://lets-flow-co
 var connections = {}
 const peerConnectionConfig = {
 	'iceServers': [
+		// Google's public STUN servers
 		{ 'urls': 'stun:stun.l.google.com:19302' },
 		{ 'urls': 'stun:stun1.l.google.com:19302' },
 		{ 'urls': 'stun:stun2.l.google.com:19302' },
 		{ 'urls': 'stun:stun3.l.google.com:19302' },
 		{ 'urls': 'stun:stun4.l.google.com:19302' },
-		// Add free TURN servers for better cross-network connectivity
+
+		// Free TURN servers from the Open Relay Project
 		{
 			'urls': 'turn:openrelay.metered.ca:80',
 			'username': 'openrelayproject',
@@ -65,7 +67,8 @@ const peerConnectionConfig = {
 			'urls': 'turn:openrelay.metered.ca:443?transport=tcp',
 			'username': 'openrelayproject',
 			'credential': 'openrelayproject'
-		}
+		},
+		// Additional public TURN servers can be added here if needed.
 	],
 	'iceCandidatePoolSize': 10,
 	'iceTransportPolicy': 'all',
